@@ -1,9 +1,6 @@
 name: Latest
-
 on:
-  push:
-    branches:
-      - "master"
+  push: null
 env:
   CARGO_TERM_COLOR: always
 jobs:
@@ -11,34 +8,26 @@ jobs:
     name: Test Suite
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          toolchain: stable
-          #        targets: x86_64-unknown-linux-musl
-      - run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
-      - run: |
-          cargo build --release --manifest-path ./adana-script/dynamic_lib/example_lib_src/Cargo.toml
-          rm ./adana-script/dynamic_lib/libplugin_example.so
-          cp ./adana-script/dynamic_lib/example_lib_src/target/release/libplugin_example.so ./adana-script/dynamic_lib/libplugin_example.so
-      - run: cargo test #--verbose -- --nocapture
-      - run: wasm-pack test --headless --firefox ./adana-script-wasm
-      - run: wasm-pack test --headless --chrome ./adana-script-wasm
+    - uses: actions/checkout@v4
+    - uses: dtolnay/rust-toolchain@stable
+      with:
+        toolchain: stable
+    - run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+    - run: 'cargo build --release --manifest-path ./adana-script/dynamic_lib/example_lib_src/Cargo.toml
+
+        rm ./adana-script/dynamic_lib/libplugin_example.so
+
+        cp ./adana-script/dynamic_lib/example_lib_src/target/release/libplugin_example.so ./adana-script/dynamic_lib/libplugin_example.so
+
+        '
+    - run: cargo test
+    - run: wasm-pack test --headless --firefox ./adana-script-wasm
+    - run: wasm-pack test --headless --chrome ./adana-script-wasm
   docker:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-      - name: Login to DockerHub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - name: Build and push
-        uses: docker/build-push-action@v5
-        with:
-          push: true
-          tags: nbittich/adana:latest
+    - name: Set up QEMU
+      uses: docker/setup-qemu-action@v3
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
